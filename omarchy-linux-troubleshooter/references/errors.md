@@ -27,8 +27,8 @@ Contents: protocol · catalog · diagnostics to request
 | `Failed to connect to bus`, `XDG_RUNTIME_DIR` not set | shell not in a user session | `export XDG_RUNTIME_DIR=/run/user/$(id -u)` [READ-ONLY, this shell only] | `systemctl --user --failed` works |
 | `sudo: a terminal is required`, command hangs | agent shell has no TTY | user runs the command in a terminal and pastes the output | pasted output |
 | `[timeout after 20s]` | slow or hung tool (vulkaninfo, bluetoothctl, nmcli) | run that command alone with a longer limit: `timeout 60 <cmd>` [READ-ONLY]; check its service with `systemctl status <svc>`; restarting a service is [MEDIUM] | command returns |
-| `[error] report is empty`, `[warn] requested path not writable` | disk full or unwritable path | `df -h ~`; use `AUDIT_OUT=/tmp/audit.txt` [LOW] | report file written |
-| `[fail] unreadable, retry with sudo` (changes.sh) | root-owned file | user runs `sudo bash <dir>/scripts/changes.sh backup <file>` [MEDIUM] | backup path listed by `changes.sh list` |
+| `[error] report is empty`, `[error] need a new writable AUDIT_OUT path` | disk full or unwritable path | `df -h ~`; unset `AUDIT_OUT` to generate a unique path [LOW] | report file written |
+| `[fail] unreadable or not owned by user` | incompatible target | stop, plan a separate root-controlled backup for system files. Never run changes.sh with sudo | independently check backup |
 | `cannot create .../omarchy-troubleshooter`, `state dir not writable` | state dir root-owned after a sudo run | `sudo chown -R "$USER": ~/.local/state/omarchy-troubleshooter` [MEDIUM, sudo] or `changes.sh doctor --fix` if just missing [LOW] | `changes.sh doctor` OK |
 | Output cut off by the agent tool | tool output limit | re-run one slice, or narrow with `grep`/`tail`/`AUDIT_SINCE` [READ-ONLY]; never conclude from partial data | complete section visible |
 | `unbound variable`, `line N: ... command not found` (and no CR present) | script bug or missing dependency | follow Protocol step 6 | patched script passes the failing case |

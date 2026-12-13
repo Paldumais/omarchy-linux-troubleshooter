@@ -1,6 +1,19 @@
-# Domain checklists (load only the section that matches the symptom)
+# Select the smallest useful audit
 
-Contents: power · gpu · display · wifi-bt · asus · suspend · storage · security
+Start with `bash scripts/audit.sh omarchy <slices>` for desktop or update problems. For hardware-only symptoms use just the relevant slices. Reproduce under matched conditions and record the time.
+
+| Symptom | Extra slices | Distinguishing check and verification |
+|---|---|---|
+| Upgrade failure or regression | system logs | Compare the exact failing step, local package history and running versions. Check free space and failed units. Never perform an upgrade as a diagnostic probe. |
+| Waybar, menu, theme or shortcut | display | Inspect config errors, effective bindings and user service logs. Compare the bound command with direct invocation only if safe. Check the same key and visible result after reload. |
+| Screen sharing, file chooser | display | Inspect user units for xdg-desktop-portal and the selected backend, then PipeWire. Compare the same action in two clients. Verify actual frames or file selection. |
+| Missing output, mic or Bluetooth audio | audio, add net for Bluetooth | Check the default sink/source, mute, route and profile in wpctl. Separate a missing device from routing and app-specific failures. Retest the original stream. |
+| Black screen, HDR, flicker | display gpu logs | Compare EDID, active mode, compositor capabilities and actual client rendering. Separate panel capability from what the installed stack exposes. |
+| Suspend, resume or boot | power logs | Identify the affected boot. Check suspend entry and wake timestamps, including informational messages outside the audit priority filter. Compare repeated cycles. |
+| Wi-Fi drops or latency | net logs | Compare gateway loss with external loss under the same band, signal, Bluetooth load and power source. |
+| Battery drain or fan behavior | cpu power | Compare steady-state discharge at fixed brightness, refresh rate and workload. |
+| Disk or memory pressure | storage logs | Check filesystem space, OOM messages and I/O errors before attempting writes. |
+
 
 ## power
 CPU/amd-pstate-epp. Check: driver and mode (`/sys/devices/system/cpu/amd_pstate/status`), EPP vs active profile, `platform_profile`, exactly one power manager active, AC vs battery behavior. Measure real draw (battery `power_now` or current x voltage, `turbostat` PkgWatt if installed) at idle with a fixed workload, before and after. Goals: battery efficiency, balanced, max on AC. Reject savings that cost responsiveness or stability.
